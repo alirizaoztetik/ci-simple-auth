@@ -1,0 +1,29 @@
+# Copy this file to .env and fill in your own values.
+
+CI_ENVIRONMENT = development
+
+app.baseURL = 'http://localhost:8080/'
+# en or tr
+app.defaultLocale = en
+
+database.default.hostname = localhost
+database.default.database = simple_auth
+database.default.username = root
+database.default.password =
+database.default.port = 3306
+
+# Used to send the security code when a user signs in from a new device
+email.fromEmail = 'your-email@address.com'
+email.fromName = 'CI Simple Auth'
+email.protocol = smtp
+email.SMTPHost = 'yourhost'
+email.SMTPPort = 587
+email.SMTPUser = 'your-email@address.com'
+email.SMTPPass =
+email.mailType = html
+
+# Settings of the login system, see app/Config/Auth.php
+# auth.checkActive = true
+# auth.checkLicense = true
+# auth.checkDevice = true
+# auth.limitAttempts = true

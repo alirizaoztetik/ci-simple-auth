@@ -1,34 +1,66 @@
 # ci-simple-auth
-PHP - CodeIgniter | Simple session control system. (Limited Step, Limited Device, Changing Device, Active / Passive)
 
+PHP - CodeIgniter 4 | Simple session control system (limited attempts, limited devices, new device check, active / passive accounts, licenses).
 
-It is a simple session control system made with CodeIgniter.
+**Requirements:** PHP 8.2+, MySQL/MariaDB, Composer
 
-CI ver: 3.1.11
-Overwrite the codeigniter files you downloaded. You can then test it by installing the sample database.
+## Installation
 
-User information for testing;<br />
-Username: test@test.com <br />
-Password: 123
+```bash
+composer install
+cp env .env
+```
 
+Create an empty database, write the connection and SMTP details to `.env`, then run:
 
-Some simple features in the system;
+```bash
+php spark migrate
+php spark db:seed DemoSeeder
+php spark serve
+```
 
-- If the wrong password is entered, the trial limit -<br />
-@ When the wrong password is entered, it gives warning by the number of trial limits that you set in the setting file, and when it reaches this limit, it prevents the input from the setting file within the time you set.
+The site opens at http://localhost:8080.
 
-- Registration of devices and requesting device registration when logged in from different devices -<br />
-@ When the user requests login via different ip, the code is sent to the email address for the new session and by entering this code, he registers his new device. It is then allowed to log in from that IP address or device.
+| Demo account | Email | Password |
+|---|---|---|
+| Admin | admin@test.com | 123 |
+| User | user@test.com | 123 |
 
-- Is the account active? -<br />
-@ You can trigger it on the system by adding active code as desired to the required field in the database when creating the user. It does not allow an inactive user to login.
+`DemoSeeder` is only for local testing, do not run it on a live site.
 
-- License or Demo -<br />
-@The license management and demo management control restricts the entry when the specified time expires
+## Features
 
-If you want to review, you should look at the files;
-- models / Auth_model.php // Access control file
-- config / auth.php // File with settings for required systems
-core / MY_Controller.php // File opened for several operations
-- core / MY_Model.php // File opened for a few operations
-- language / english / auth_lang.php // File using the system's declarations
+- **Limited attempts:** After 5 wrong passwords the account is locked for 1 minute. The lock is stored in the database.
+- **New device check:** The first device is registered automatically. When the user signs in from another IP address, a security code is sent by email. A user can register 2 devices.
+- **Active accounts:** Users with a value in `user_token` have not been verified and cannot sign in.
+- **License or demo:** Users cannot sign in after their license or demo has expired. Admins do not need a license.
+
+Every feature can be turned off and every limit can be changed in `app/Config/Auth.php` or `.env`.
+
+## Files to review
+
+| File | Description |
+|---|---|
+| `app/Libraries/Authenticator.php` | All checks of the login system |
+| `app/Config/Auth.php` | Settings |
+| `app/Controllers/Login.php` | Login, security code, waiting page and logout |
+| `app/Filters/AuthFilter.php` | Protects pages that need a login |
+| `app/Language` | Messages in English and Turkish |
+
+To protect a page, add the filter to its route:
+
+```php
+$routes->get('orders', 'Orders::index', ['filter' => 'auth']);
+```
+
+The signed-in user is available as `session('user')`.
+
+## Coming from the CodeIgniter 3 version
+
+The table structure has changed (`user_locked_until` and `user_ip_code_expires` are new, `license_update_at` is now `license_updated_at`), so move your data into the new tables. Old MD5 passwords keep working and are upgraded to a secure hash the first time the user signs in.
+
+## Test
+
+```bash
+composer test
+```

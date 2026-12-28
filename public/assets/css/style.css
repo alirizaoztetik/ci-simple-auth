@@ -1,0 +1,11 @@
+body {
+    min-height: 100vh;
+}
+
+.bg-brand {
+    background: linear-gradient(180deg, #4e73df 10%, #224abe 100%) fixed;
+}
+
+.auth-card {
+    max-width: 1000px;
+}
